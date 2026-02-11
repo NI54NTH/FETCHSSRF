@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssrf-tool"
+version = "0.1.0"
+description = "Enterprise-grade SSRF Detection Tool (Measurement Instrument)"
+authors = [
+  { name = "Security Team", email = "security@example.com" },
+]
+requires-python = ">=3.9"
+dependencies = [
+  "requests>=2.31.0",
+  "rich>=13.7.0",  # For pretty CLI output
+  "urllib3>=2.0.0",
+]
+
+[project.scripts]
+ssrf-va = "src.cli.va_cli:main"
+ssrf-pt = "src.cli.pt_cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]

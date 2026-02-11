@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Logs and Output
+*.log
+output*.txt
+comprehensive_report.txt
+
+# IDE
+.idea/
+.vscode/
+
+# Project Specific Temps
+test_vassrf.sh
+vassrf_backup.py
+demo_*.py
+test_integration.json
+test_form_ssrf.py
+verbose_scan.py
