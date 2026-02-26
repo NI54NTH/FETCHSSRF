@@ -51,6 +51,10 @@
   - [x] **Endpoint Discovery:** Auto-Fuzzing for common paths (e.g. `/fetch`, `/proxy`).
   - [x] **Vulnerability Lab:** Enhanced `vulnerable_app.py` with Full Read, Blind, Error, and Header SSRF.
   - [x] **Form Discovery:** HTML form parsing and automatic testing of form inputs.
+  - [x] **Interactive CLI:** `vassrf.py` with menu-driven interface, deduplication, and detailed reporting.
+  - [x] **Advanced Scans:** Integrated `SCHEMES` (file, gopher, etc.), `BYPASS` (IPv6, Encodings), and `CUSTOM` wordlists.
+  - [x] **Cloud Expansion:** Added 40+ metadata endpoints for AWS, GCP, Azure, Docker, K8s, etc.
+  - [x] **JSON/POST Discovery:** Implemented blind SSRF detection for JSON API endpoints (`api/check-status`).
 
 ---
 

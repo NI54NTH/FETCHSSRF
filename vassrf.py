@@ -14,21 +14,46 @@ def print_banner():
     print(" " * 20 + "Vulnerability Assessment Mode")
     print("="*80 + "\n")
 
+def print_progress(current, total):
+    """Print a progress bar"""
+    import sys
+    
+    # Calculate percentage
+    if total <= 0:
+        percent = 0
+    else:
+        percent = (current / total) * 100
+        if percent > 100: percent = 100
+
+    bar_length = 40
+    # Dynamic total adjustment if current exceeds total (so bar doesn't break)
+    safe_total = total if total > current else current
+    
+    filled_length = int(bar_length * current // safe_total) if safe_total > 0 else 0
+    if filled_length > bar_length: filled_length = bar_length
+    
+    bar = '#' * filled_length + '-' * (bar_length - filled_length)
+    
+    sys.stdout.write(f'\r[{bar}] {percent:.1f}% ({current}/{safe_total})')
+    sys.stdout.flush()
+
 def print_menu():
     """Display main menu"""
     print("Select Scan Mode:")
     print("  [1] URL Scan - Test URL parameters for SSRF")
     print("  [2] Form Scan - Test HTML forms for SSRF")
-    print("  [3] Exit")
+    print("  [3] Advanced Scan - Full Bypass & Protocol Scan (Cloud Metadata)")
+    print("  [4] Custom Scan - Load Payloads from File")
+    print("  [5] Exit")
     print()
 
 def get_user_choice():
     """Get user's menu choice"""
     while True:
-        choice = input("Enter your choice (1-3): ").strip()
-        if choice in ['1', '2', '3']:
+        choice = input("Enter your choice (1-5): ").strip()
+        if choice in ['1', '2', '3', '4', '5']:
             return choice
-        print("Invalid choice. Please enter 1, 2, or 3.")
+        print("Invalid choice. Please enter 1-5.")
 
 def deduplicate_findings(findings):
     """
@@ -88,7 +113,8 @@ def url_scan_mode():
     print()
     
     detector = Detector(use_internal=False, use_metadata=False)
-    findings = list(detector.scan(target, verbose=False))
+    findings = list(detector.scan(target, verbose=False, progress_callback=print_progress))
+    print() # Newline after progress bar
     
     if findings:
         # Deduplicate findings
@@ -131,7 +157,8 @@ def form_scan_mode():
         print()
         
         # Scan for SSRF in forms
-        findings = list(detector.scan(target, verbose=False))
+        findings = list(detector.scan(target, verbose=False, progress_callback=print_progress))
+        print() # Newline after progress bar
         
         if findings:
             # Filter for form-based findings
@@ -268,6 +295,76 @@ def print_findings(findings):
     print(f"Scan Complete - {len(findings)} Unique Vulnerability/ies Found")
     print("="*80 + "\n")
 
+
+
+def advanced_scan_mode():
+    """Advanced scan with all bypasses and schemes"""
+    print("\n" + "-"*80)
+    print("ADVANCED SCAN MODE (Bypass & Schemes Enabled)")
+    print("-"*80)
+    
+    target = input("\nEnter target URL: ").strip()
+    if not target:
+        print("Error: URL cannot be empty")
+        return
+    
+    print(f"\n[*] Starting ADVANCED scan on: {target}")
+    # Enable EVERYTHING
+    detector = Detector(
+        use_internal=True, 
+        use_metadata=True, 
+        use_schemes=True, 
+        use_bypass=True
+    )
+    
+    print("[*] Testing with Extended Payload Set (Schemes, IPv6, Bypasses, Cloud Metadata)...")
+    findings = list(detector.scan(target, verbose=False, progress_callback=print_progress))
+    print() # Newline after progress bar
+    
+    if findings:
+        unique_findings = deduplicate_findings(findings)
+        print(f"[*] Found {len(findings)} total detections, {len(unique_findings)} unique vulnerabilities\n")
+        print_findings(unique_findings)
+    else:
+        print("\n[!] No SSRF vulnerabilities found.")
+
+def custom_scan_mode():
+    """Scan with custom payload file"""
+    print("\n" + "-"*80)
+    print("CUSTOM WORDLIST SCAN MODE")
+    print("-"*80)
+    
+    target = input("\nEnter target URL: ").strip()
+    if not target:
+        print("Error: URL cannot be empty")
+        return
+
+    wordlist = input("Enter path to payload file (e.g. payloads.txt): ").strip()
+    import os
+    if not os.path.exists(wordlist):
+        print(f"Error: File '{wordlist}' not found.")
+        return
+
+    print(f"\n[*] Starting CUSTOM scan on: {target}")
+    print(f"[*] Using wordlist: {wordlist}")
+    
+    # Just basic detection + Custom List
+    detector = Detector(
+        use_internal=False, 
+        use_metadata=False,
+        custom_payloads_file=wordlist
+    )
+    
+    findings = list(detector.scan(target, verbose=False, progress_callback=print_progress))
+    print() # Newline after progress bar
+    
+    if findings:
+        unique_findings = deduplicate_findings(findings)
+        print(f"[*] Found {len(findings)} total detections, {len(unique_findings)} unique vulnerabilities\n")
+        print_findings(unique_findings)
+    else:
+        print("\n[!] No SSRF vulnerabilities found.")
+
 def main():
     """Main interactive loop"""
     print_banner()
@@ -281,6 +378,10 @@ def main():
         elif choice == '2':
             form_scan_mode()
         elif choice == '3':
+            advanced_scan_mode()
+        elif choice == '4':
+            custom_scan_mode()
+        elif choice == '5':
             print("\nExiting VAssrf. Goodbye!\n")
             sys.exit(0)
         
